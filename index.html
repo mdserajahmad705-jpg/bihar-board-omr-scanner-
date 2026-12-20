@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e5bd8">
+<title>Bihar Board OMR Checker</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f5f9;color:#1f2937;font-size:15px}
+body.noscroll{overflow:hidden}
+#view{max-width:720px;margin:0 auto;min-height:100vh;background:#f3f5f9;padding-bottom:90px}
+.bar,.hbar{position:sticky;top:0;z-index:5;background:#fff;display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid #e5e7eb}
+.hbar{justify-content:space-between;padding:16px}.hbar b{font-size:20px}.hbar small{display:block;color:#6b7280;font-weight:400;font-size:12px}
+.bt{flex:1;min-width:0}.bt b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bt small{color:#6b7280}
+.ib{border:0;background:none;font-size:20px;padding:6px 8px;cursor:pointer;color:#1f2937}
+.red{color:#dc2626!important}.grn{color:#16a34a!important}.muted{color:#6b7280}.c{text-align:center}
+.pad{padding:12px}
+.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.sec{font-weight:700;margin:16px 4px 8px;font-size:15px}.sec small{font-weight:400;color:#6b7280}
+.sr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid #f1f2f4}.sr:last-child{border-bottom:0}.sr>span:first-child{flex:1}.sr small{display:block;color:#6b7280;font-size:12px}
+.inp,.sel{width:100%;padding:11px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:15px;background:#fff;margin:4px 0;font-family:inherit}
+.ta{min-height:80px;resize:vertical;font-family:monospace}
+.lb{display:block;font-size:13px;color:#6b7280;margin-top:8px}
+.btn{background:#1e5bd8;color:#fff;border:0;border-radius:8px;padding:12px 16px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn.out{background:#fff;color:#1e5bd8;border:1.5px solid #1e5bd8}.btn.full{width:100%;margin-top:8px}.btn.big{padding:15px;font-size:17px}.btn.sm{padding:8px 10px;font-size:13px;white-space:nowrap}.btn.gr{background:#16a34a}.btn.rd{background:#dc2626}
+.btn:disabled{opacity:.4}
+.row2{display:flex;gap:10px;margin-top:10px}.row2 .btn{flex:1}
+.row3{display:flex;gap:8px;margin-top:10px}.row3 .btn{flex:1;padding-left:6px;padding-right:6px;white-space:nowrap}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:9px 6px;border-bottom:1px solid #f1f2f4;text-align:left}.tbl th{background:#f8fafc;font-weight:600}.tbl tr.ck{cursor:pointer}
+.empty{text-align:center;color:#6b7280;padding:40px 20px;line-height:1.7}
+.note{font-size:13px;color:#6b7280;line-height:1.55}.warn{color:#b45309;background:#fffbeb;padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.5}
+.fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:24px;background:#1e5bd8;color:#fff;border:0;border-radius:28px;padding:15px 20px;font-size:16px;font-weight:700;box-shadow:0 6px 16px rgba(30,91,216,.4);cursor:pointer;z-index:4}
+.exc{display:flex;align-items:center;gap:12px;cursor:pointer}.exi{flex:1;min-width:0}.exi b{display:block;font-size:16px}.exi small{display:block;color:#6b7280;margin-top:2px}
+.dbadge{width:52px;min-width:52px;height:56px;border-radius:10px;background:#eaf1ff;color:#1e5bd8;display:flex;flex-direction:column;align-items:center;justify-content:center}.dbadge b{font-size:11px}.dbadge span{font-size:20px;font-weight:700}
+.chev{color:#9ca3af;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gi{background:#fff;border:0;border-radius:12px;padding:14px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.06);font-size:13px;color:#374151;font-family:inherit}.gi i{font-style:normal;font-size:24px;width:48px;height:48px;border-radius:50%;background:#eaf1ff;display:flex;align-items:center;justify-content:center}
+.sw{position:relative;width:46px;height:26px;display:inline-block;flex:none}.sw input{opacity:0;width:0;height:0}.sw i{position:absolute;inset:0;background:#cbd5e1;border-radius:20px;transition:.2s}.sw i:before{content:'';position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}.sw input:checked+i{background:#1e5bd8}.sw input:checked+i:before{transform:translateX(20px)}
+.kr{display:flex;align-items:center;gap:10px;background:#fff;padding:7px 10px;border-bottom:1px solid #f1f2f4}.kr>b{width:34px;text-align:right;color:#374151}.kopts{display:flex;gap:8px;flex:1}
+.bub{width:38px;height:38px;border-radius:50%;border:1.5px solid #9ca3af;background:#f3f4f6;font-weight:600;color:#374151;cursor:pointer;font-family:inherit}.bub.on{background:#1e5bd8;color:#fff;border-color:#1e5bd8}.bub.ok{background:#16a34a;border-color:#16a34a;color:#fff}.bub.sm{width:32px;height:32px;font-size:12px}
+.kgrp{font-weight:700;background:#f1f5f9;padding:8px 12px;font-size:13px;color:#475569}
+.score{display:flex;justify-content:space-around;text-align:center}.score b{display:block;font-size:20px}.score small{color:#6b7280;font-size:12px}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:90%;text-align:center}#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:90;padding:16px}#modal.on{display:flex}
+.mbox{background:#fff;border-radius:14px;padding:16px;width:100%;max-width:440px;max-height:90vh;overflow:auto}
+.mbox h3{margin:0 0 10px}
+/* scanner */
+#scan{position:fixed;inset:0;background:#000;z-index:50;display:none}#scan.on{display:block}
+#scVid{position:absolute;width:1px;height:1px;opacity:0}
+#scCv{position:absolute;inset:0;width:100%;height:100%}
+.sctop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:10px;padding-top:calc(10px + env(safe-area-inset-top));background:linear-gradient(rgba(0,0,0,.7),transparent);color:#fff;z-index:2}
+.sctop .ib{color:#fff}.sctop b{display:block}.sctop small{opacity:.8}
+#scStat{position:absolute;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;color:#fff;background:rgba(0,0,0,.6);padding:9px 12px;border-radius:20px;font-size:14px;z-index:2}
+#scStat:empty{display:none}
+.scbot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.7));z-index:2}
+.scbot button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:24px;padding:10px 16px;font-size:14px;font-family:inherit}
+.camfail{position:absolute;left:16px;right:16px;top:28%;background:#fff;border-radius:14px;padding:18px;z-index:3;display:flex;flex-direction:column;gap:10px;text-align:center}
+#scRes{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:4;display:none;overflow:auto;padding:12px}#scRes.on{display:block}
+.rbox{background:#fff;border-radius:14px;padding:14px;max-width:620px;margin:calc(env(safe-area-inset-top) + 10px) auto 20px}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.rbig b{font-size:40px;color:#1e5bd8;line-height:1}.rbig b small{font-size:20px;color:#6b7280}.rbig>small{color:#6b7280}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips span{border-radius:20px;padding:5px 10px;font-size:13px;font-weight:600}
+.c-ok{background:#dcfce7;color:#166534}.c-bad{background:#fee2e2;color:#991b1b}.c-dbl{background:#ffedd5;color:#9a3412}.c-nc{background:#e5e7eb;color:#374151}.c-bl{background:#f1f5f9;color:#475569}.c-lt{background:#fef9c3;color:#854d0e}
+.rt{width:100%;border-collapse:collapse;font-size:13px;text-align:center;margin:6px 0}.rt td,.rt th{border:1px solid #e5e7eb;padding:6px 2px}.rt th{background:#f8fafc}
+.shot{width:100%;border-radius:8px;display:block;margin:8px 0;border:1px solid #e5e7eb}
+.legend{font-size:12px;color:#6b7280;text-align:center;margin:0 0 6px}
+.rrow{display:flex;gap:8px;margin:8px 0}.rrow label{flex:1;font-size:12px;color:#6b7280}
+.qlist{display:flex;flex-wrap:wrap;gap:5px}.qlist span{border-radius:6px;padding:2px 7px;font-size:12px;border:1px solid #e5e7eb}
+</style></head><body>
+<div id="view"></div>
+<div id="scan">
+  <video id="scVid" autoplay muted playsinline></video>
+  <canvas id="scCv"></canvas>
+  <div class="sctop"><button class="ib" id="scClose">✕</button><div style="flex:1"><b id="scTitle"></b><small id="scSub"></small></div><button class="ib" id="scTorch" title="Flash">🔦</button></div>
+  <div id="scMsg"></div>
+  <div id="scStat"></div>
+  <div class="scbot"><button id="scGal">🖼️ Choose photo</button></div>
+  <div id="scRes"></div>
+</div>
+<input type="file" id="fImg" accept="image/*" multiple hidden>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<div id="modal"></div><div id="toast"></div>
+<script>
+/* ===== Bihar Board OMR engine (no corner markers: uses the outer rectangle of the 100-question box) ===== */
+var BB=(function(){
+'use strict';
+var CW=1000, CH=535;
+/* bubble centres in canonical space (measured from the Bihar Board answer copy) */
+var XS=[[73.0,106.8,140.7,174.4],[275.3,308.6,342.1,375.1],[475.3,508.2,541.2,573.9],[675.3,708.5,742.2,775.7],[874.9,909.0,943.3,976.9]];
+function YR(r){ return 16.5+26.53*r; }
+var LET=['A','B','C','D'];
+function qPos(q){ /* q = 0..99 */ var b=Math.floor(q/20), r=q%20; return {b:b,r:r,xs:XS[b],y:YR(r)}; }
+
+/* ---------- homography ---------- */
+function solve(A,b){ var n=b.length, i,j,k; for(i=0;i<n;i++){ var p=i; for(j=i+1;j<n;j++) if(Math.abs(A[j][i])>Math.abs(A[p][i])) p=j;
+  var t=A[i];A[i]=A[p];A[p]=t; t=b[i];b[i]=b[p];b[p]=t; if(Math.abs(A[i][i])<1e-12) return null;
+  for(j=i+1;j<n;j++){ var f=A[j][i]/A[i][i]; for(k=i;k<n;k++) A[j][k]-=f*A[i][k]; b[j]-=f*b[i]; } }
+  var x=new Array(n); for(i=n-1;i>=0;i--){ var s=b[i]; for(k=i+1;k<n;k++) s-=A[i][k]*x[k]; x[i]=s/A[i][i]; } return x; }
+function homog(src,dst){ /* maps src[i] -> dst[i] */ var A=[],b=[]; for(var i=0;i<4;i++){ var x=src[i][0],y=src[i][1],u=dst[i][0],v=dst[i][1];
+  A.push([x,y,1,0,0,0,-u*x,-u*y]); b.push(u); A.push([0,0,0,x,y,1,-v*x,-v*y]); b.push(v); }
+  var h=solve(A,b); if(!h) return null; h.push(1); return h; }
+function mp(H,x,y){ var w=H[6]*x+H[7]*y+H[8]; return [(H[0]*x+H[1]*y+H[2])/w,(H[3]*x+H[4]*y+H[5])/w]; }
+
+/* ---------- image helpers ---------- */
+function toGray(d,w,h){ var g=new Uint8ClampedArray(w*h); for(var i=0,j=0;i<g.length;i++,j+=4) g[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8; return g; }
+function binarize(g,w,h,rad,ratio){ /* dark = pixel noticeably darker than its neighbourhood */
+  var I=new Float64Array((w+1)*(h+1)), x,y; for(y=0;y<h;y++){ var s=0; for(x=0;x<w;x++){ s+=g[y*w+x]; I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+s; } }
+  var B=new Uint8Array(w*h); for(y=0;y<h;y++){ var y0=Math.max(0,y-rad),y1=Math.min(h,y+rad+1); for(x=0;x<w;x++){ var x0=Math.max(0,x-rad),x1=Math.min(w,x+rad+1);
+    var m=(I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0])/((y1-y0)*(x1-x0)); if(g[y*w+x]<m*ratio) B[y*w+x]=1; } }
+  return B; }
+function dilate(B,w,h){ var O=new Uint8Array(w*h); for(var y=1;y<h-1;y++) for(var x=1;x<w-1;x++){ var i=y*w+x; if(B[i]||B[i-1]||B[i+1]||B[i-w]||B[i+w]) O[i]=1; } return O; }
+function components(B,w,h,minW,minH){ /* returns big connected components with their 4 extreme corners */
+  var L=new Int32Array(w*h), st=new Int32Array(w*h), out=[], id=0;
+  for(var s0=0;s0<w*h;s0++){ if(!B[s0]||L[s0]) continue; id++; var sp=0; st[sp++]=s0; L[s0]=id;
+    var n=0,mnx=1e9,mny=1e9,mxx=-1,mxy=-1, sMin=1e9,sMax=-1e9,dMin=1e9,dMax=-1e9, cs=[0,0,0,0];
+    while(sp){ var p=st[--sp], x=p%w, y=(p-x)/w; n++;
+      if(x<mnx)mnx=x; if(x>mxx)mxx=x; if(y<mny)mny=y; if(y>mxy)mxy=y;
+      var a=x+y, d=x-y; if(a<sMin){sMin=a;cs[0]=p;} if(a>sMax){sMax=a;cs[2]=p;} if(d>dMax){dMax=d;cs[1]=p;} if(d<dMin){dMin=d;cs[3]=p;}
+      if(x>0&&B[p-1]&&!L[p-1]){L[p-1]=id;st[sp++]=p-1;} if(x<w-1&&B[p+1]&&!L[p+1]){L[p+1]=id;st[sp++]=p+1;}
+      if(y>0&&B[p-w]&&!L[p-w]){L[p-w]=id;st[sp++]=p-w;} if(y<h-1&&B[p+w]&&!L[p+w]){L[p+w]=id;st[sp++]=p+w;} }
+    if(mxx-mnx>=minW&&mxy-mny>=minH) out.push({n:n,bw:mxx-mnx,bh:mxy-mny,c:cs.map(function(p){ return [p%w,(p-p%w)/w]; })}); }
+  return out.sort(function(a,b){ return b.bw*b.bh-a.bw*a.bh; }); }
+
+/* bubble-pattern score: printed bubble rings must be darker than the gaps between them */
+var RING=[],GAP=[]; (function(){ for(var i=0;i<12;i++){ var a=i*Math.PI/6; RING.push([Math.cos(a)*8.8,Math.sin(a)*8.8]); } GAP=[[16.7,0],[16.7,8],[16.7,-8],[0,13.3]]; })();
+function patScore(B,w,h,H,st){ var ring=0,rn=0,gap=0,gn=0;
+  for(var q=0;q<100;q+=(st||3)){ var P=qPos(q); for(var o=0;o<4;o++){ var cx=P.xs[o], cy=P.y;
+    for(var k=0;k<RING.length;k++){ var p=mp(H,cx+RING[k][0],cy+RING[k][1]), x=Math.round(p[0]), y=Math.round(p[1]); if(x<0||y<0||x>=w||y>=h) return -1;
+      var hit=B[y*w+x]||(x>0&&B[y*w+x-1])||(x<w-1&&B[y*w+x+1])||(y>0&&B[y*w+x-w])||(y<h-1&&B[y*w+x+w]); ring+=hit?1:0; rn++; }
+    if(o<3) for(k=0;k<GAP.length;k++){ p=mp(H,cx+GAP[k][0],cy+GAP[k][1]); x=Math.round(p[0]); y=Math.round(p[1]); if(x<0||y<0||x>=w||y>=h) continue; gap+=B[y*w+x]?1:0; gn++; } } }
+  return ring/rn-(gn?gap/gn:0); }
+/* the printed column lines inside the box are at fixed places; elsewhere there are none */
+var VL=[44,202,245,402,445,601,643,805,849], VC=[125,320,520,720,925,22,980];
+function colScore(B,w,h,H){ function f(xs){ var s=0,n=0; xs.forEach(function(cx){ for(var y=25;y<=510;y+=6){ var p=mp(H,cx,y), x=Math.round(p[0]), yy=Math.round(p[1]); if(x<1||yy<0||x>=w-1||yy>=h) continue; n++; if(B[yy*w+x]||B[yy*w+x-1]||B[yy*w+x+1]) s++; } }); return n?s/n:0; }
+  return f(VL)-f(VC); }
+var BIN=0.9;
+var CAN=[[0,0],[CW,0],[CW,CH],[0,CH]];
+/* snap each side of a rough quad onto the straight printed border line (text touching the box can pull the rough corners off) */
+function lineScore(B,w,h,p0,p1){ var n=48, s=0, c=0; for(var i=2;i<n-2;i++){ var t=i/(n-1), x=Math.round(p0[0]+(p1[0]-p0[0])*t), y=Math.round(p0[1]+(p1[1]-p0[1])*t); if(x<0||y<0||x>=w||y>=h) continue; c++; if(B[y*w+x]) s++; } return c>n/2?s/c:0; }
+function interL(a1,a2,b1,b2){ var x1=a1[0],y1=a1[1],x2=a2[0],y2=a2[1],x3=b1[0],y3=b1[1],x4=b2[0],y4=b2[1], d=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4); if(Math.abs(d)<1e-9) return null;
+  var t=((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/d; return [x1+t*(x2-x1),y1+t*(y2-y1)]; }
+function sideCands(B,w,h,a,b){ var dx=b[0]-a[0], dy=b[1]-a[1], len=Math.hypot(dx,dy), nx=-dy/len, ny=dx/len, R=Math.max(4,Math.round(len*0.06)), S=[], best=0, i, j;
+  function L(i,j){ return [[a[0]+nx*i,a[1]+ny*i],[b[0]+nx*j,b[1]+ny*j]]; }
+  for(i=-R;i<=R;i+=2) for(j=-R;j<=R;j+=2){ var l=L(i,j), sc=lineScore(B,w,h,l[0],l[1]); S.push([sc,i,j]); if(sc>best) best=sc; }
+  S.sort(function(u,v){ return v[0]-u[0]; }); var out=[];
+  for(var k=0;k<S.length&&out.length<3;k++){ var z=S[k]; if(z[0]<best*0.55) break;
+    if(out.some(function(o){ return Math.abs(o.i-z[1])+Math.abs(o.j-z[2])<8; })) continue;
+    var bs=-1,bi=z[1],bj=z[2]; for(i=z[1]-2;i<=z[1]+2;i++) for(j=z[2]-2;j<=z[2]+2;j++){ var l2=L(i,j), s2=lineScore(B,w,h,l2[0],l2[1]); if(s2>bs){ bs=s2; bi=i; bj=j; } }
+    var l3=L(bi,bj); out.push({i:bi,j:bj,p0:l3[0],p1:l3[1],sc:bs}); }
+  return out; }
+/* a box can be glued to the marks table below it (tiny gap): look for long horizontal lines inside and try each slice */
+function splitH(B,w,h,q){ var L0=q[0],L1=q[3],R0=q[1],R1=q[2], len=Math.hypot(L1[0]-L0[0],L1[1]-L0[1]), n=Math.round(len), best=[], i;
+  function lp(a,b,t){ return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]; }
+  for(i=0;i<=n;i++){ var t=i/n, bs=0, bd=0; for(var dj=-0.04;dj<=0.0401;dj+=0.005){ var t2=t+dj; if(t2<0||t2>1) continue; var sc=lineScore(B,w,h,lp(L0,L1,t),lp(R0,R1,t2)); if(sc>bs){ bs=sc; bd=dj; } } best.push([bs,t,bd]); }
+  var pk=[]; for(i=0;i<best.length;i++){ var z=best[i]; if(z[0]<0.6) continue; var ok=true; for(var j=Math.max(0,i-6);j<=Math.min(best.length-1,i+6);j++) if(best[j][0]>z[0]) { ok=false; break; } if(ok&&!(pk.length&&i-pk[pk.length-1].i<6)) pk.push({i:i,t:z[1],d:z[2]}); }
+  var tw=Math.hypot(R0[0]-L0[0],R0[1]-L0[1]), out=[];
+  for(i=0;i<pk.length;i++) for(var j2=i+1;j2<pk.length;j2++){ var r=(pk[j2].t-pk[i].t)*len/tw; if(r<0.3||r>0.95) continue;
+    out.push([lp(L0,L1,pk[i].t),lp(R0,R1,pk[i].t+pk[i].d),lp(R0,R1,pk[j2].t+pk[j2].d),lp(L0,L1,pk[j2].t)]); }
+  return out; }
+function quadFrom(L){ var out=[]; for(var s=0;s<4;s++){ var P=interL(L[(s+3)%4].p0,L[(s+3)%4].p1,L[s].p0,L[s].p1); if(!P) return null; out.push(P); } return out; }
+/* find the 100-question box in a gray image; returns {q:[TL,TR,BR,BL] in image px, H: canonical->image, score} or null */
+function detect(g,w,h){
+  var rad=Math.max(6,Math.round(Math.max(w,h)/90)), B=binarize(g,w,h,rad,BIN), D=dilate(B,w,h);
+  function lineLike(c){ return c.n<c.bw*c.bh*0.33; }
+  var cs=components(B,w,h,w*0.28,h*0.10).filter(lineLike).slice(0,3).concat(components(D,w,h,w*0.28,h*0.10).filter(lineLike).slice(0,3)), best=null;
+  function area(q){ var a=0; for(var i=0;i<4;i++){ var p=q[i],n=q[(i+1)%4]; a+=p[0]*n[1]-n[0]*p[1]; } return Math.abs(a)/2; }
+  function convex(q){ var sg=0; for(var i=0;i<4;i++){ var a=q[i],b=q[(i+1)%4],c=q[(i+2)%4], z=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]); if(!sg) sg=z>0?1:-1; else if((z>0?1:-1)!==sg) return false; } return true; }
+  function rotQ(qq,r){ return [qq[r],qq[(r+1)%4],qq[(r+2)%4],qq[(r+3)%4]]; }
+  function asp(q){ var t=Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1])+Math.hypot(q[2][0]-q[3][0],q[2][1]-q[3][1]), l=Math.hypot(q[3][0]-q[0][0],q[3][1]-q[0][1])+Math.hypot(q[2][0]-q[1][0],q[2][1]-q[1][1]); return l/t; }
+  function sc1(qq,r,st){ if(area(qq)<w*h*0.06||!convex(qq)) return -1; var a=asp(rotQ(qq,r)); if(a<0.38||a>0.78) return -1; var H=homog(CAN,rotQ(qq,r)); return H?patScore(B,w,h,H,st)*0.35+colScore(B,w,h,H)*0.65:-1; }
+  var pool=[];
+  var quads=[]; cs.forEach(function(c){ quads.push(c.c); });
+  quads.forEach(function(q){ var r0=0, s0=-1; for(var r=0;r<4;r++){ var s=sc1(q,r,7); if(s>s0){ s0=s; r0=r; } }
+    pool.push({q:q,r:r0,s:s0}); if(s0<0.06) return;
+    var C=[0,1,2,3].map(function(s){ return sideCands(B,w,h,q[s],q[(s+1)%4]); });
+    if(C.some(function(x){ return !x.length; })) return;
+    C[0].forEach(function(l0){ C[1].forEach(function(l1){ C[2].forEach(function(l2){ C[3].forEach(function(l3){ var qq=quadFrom([l0,l1,l2,l3]); if(qq) for(var r=0;r<4;r++) pool.push({q:qq,r:r,s:sc1(qq,r,7)}); }); }); }); }); });
+  pool.sort(function(a,b){ return b.s-a.s; });
+  pool.slice(0,4).forEach(function(p){ if(p.s<0) return; var r=p.r, sc=sc1(p.q,r,2); if(!best||sc>best.score) best={q:rotQ(p.q,r),H:homog(CAN,rotQ(p.q,r)),score:sc,rot:r}; });
+  if(!best||best.score<0.38) return best?{fail:true,score:best.score,q:best.q}:null;
+  return best; }
+
+/* ---------- reading the bubbles ---------- */
+function sampler(g,w,h){ return function(H,x,y){ var p=mp(H,x,y), X=Math.round(p[0]), Y=Math.round(p[1]); if(X<0||Y<0||X>=w||Y>=h) return 255; return g[Y*w+X]; }; }
+var INNER=[]; (function(){ for(var y=-5.5;y<=5.5;y+=1.1) for(var x=-5.5;x<=5.5;x+=1.1) if(x*x+y*y<=5.6*5.6) INNER.push([x,y]); })();
+var OUT=[]; (function(){ for(var i=0;i<16;i++){ var a=i*Math.PI/8; OUT.push([Math.cos(a)*13,Math.sin(a)*12.4]); } })();
+var RING2=[]; (function(){ for(var i=0;i<20;i++){ var a=i*Math.PI/10; RING2.push([Math.cos(a)*8.9,Math.sin(a)*8.9]); } })();
+
+/* fine-fit the whole bubble lattice: slide each edge of the box a little until the printed rings line up best */
+function fitH(g,w,h,H){ var S=sampler(g,w,h);
+  function score(Hx){ var s=0; for(var q=0;q<100;q+=3){ var P=qPos(q); for(var o=0;o<4;o++){ var cx=P.xs[o], cy=P.y;
+      for(var k=0;k<RING2.length;k+=2) s-=S(Hx,cx+RING2[k][0],cy+RING2[k][1]); for(k=0;k<OUT.length;k+=2) s+=S(Hx,cx+OUT[k][0],cy+OUT[k][1])*1.25; } }
+    /* no bubbles exist one row above the first and one row below the last: a lattice shifted by a whole row is punished */
+    for(var b=0;b<5;b++) for(var o2=0;o2<4;o2++) [YR(-1),YR(20)].forEach(function(vy){ var cx=XS[b][o2], t=0;
+      for(var k=0;k<RING2.length;k+=2) t-=S(Hx,cx+RING2[k][0],vy+RING2[k][1]); for(k=0;k<OUT.length;k+=2) t+=S(Hx,cx+OUT[k][0],vy+OUT[k][1])*1.25; if(t>0) s-=t*4; });
+    return s; }
+  function mk(dl,dt,dr,db){ var c=[[dl,dt],[CW+dr,dt],[CW+dr,CH+db],[dl,CH+db]].map(function(p){ return mp(H,p[0],p[1]); }); return homog(CAN,c); }
+  var p=[0,0,0,0], best=score(H);
+  [[1,3,28,4],[0,2,12,3],[1,3,4,1],[0,2,4,1]].forEach(function(pass){ /* pass: [axis a, axis b, range, step] */
+    var a=pass[0], b=pass[1], R=pass[2], st=pass[3], ba=p[a], bb=p[b];
+    for(var u=-R;u<=R;u+=st) for(var v=-R;v<=R;v+=st){ var t=p.slice(); t[a]=ba+u; t[b]=bb+v; var Hx=mk(t[0],t[1],t[2],t[3]); if(!Hx) continue; var sc=score(Hx); if(sc>best){ best=sc; p=t; } } });
+  return mk(p[0],p[1],p[2],p[3])||H; }
+function read(g,w,h,H){
+  H=fitH(g,w,h,H);
+  var S=sampler(g,w,h), off=[];
+  /* align each half-column (10 rows x 4 bubbles) with a small shift search: rings dark, just outside light */
+  for(var b=0;b<5;b++) for(var hf=0;hf<2;hf++){ var best=-1e9,bx=0,by=0;
+    for(var dy=-7;dy<=7;dy+=1) for(var dx=-7;dx<=7;dx+=1){ var s=0;
+      for(var r=hf*10;r<hf*10+10;r+=1){ var y=YR(r)+dy; for(var o=0;o<4;o++){ var x=XS[b][o]+dx;
+        for(var k=0;k<RING2.length;k+=2) s+=S(H,x+RING2[k][0],y+RING2[k][1]); for(k=0;k<OUT.length;k+=2) s-=S(H,x+OUT[k][0],y+OUT[k][1])*1.25; } }
+      s=-s; if(s>best){ best=s; bx=dx; by=dy; } }
+    off[b*2+hf]=[bx,by]; }
+  var D=[], rc=0, rcn=0;
+  for(var q=0;q<100;q++){ var P=qPos(q), o2=off[P.b*2+(P.r>=10?1:0)], row=[];
+    for(var o=0;o<4;o++){ var cx=P.xs[o]+o2[0], cy=P.y+o2[1], a=[], k, m=0;
+      for(k=0;k<OUT.length;k++) a.push(S(H,cx+OUT[k][0],cy+OUT[k][1])); a.sort(function(u,v){return u-v;}); var wt=Math.max(40,a[Math.floor(a.length*0.7)]);
+      for(k=0;k<INNER.length;k++) m+=S(H,cx+INNER[k][0],cy+INNER[k][1]); m/=INNER.length;
+      var rg=0; for(k=0;k<RING2.length;k++) rg+=S(H,cx+RING2[k][0],cy+RING2[k][1]); rg/=RING2.length; rc+=1-rg/wt; rcn++;
+      row.push({d:Math.max(0,Math.min(1,1-m/wt)),x:cx,y:cy}); }
+    D.push(row); }
+  /* thresholds from the sheet itself: most bubbles are empty */
+  var all=[]; D.forEach(function(r){ r.forEach(function(c){ all.push(c.d); }); }); all.sort(function(u,v){return u-v;});
+  var base=all[Math.floor(all.length*0.25)], hi=all[all.length-1];
+  var TF=Math.max(base+0.24,0.34), TL=Math.max(base+0.13,0.24);
+  var ans=[], marks=[];
+  D.forEach(function(r,q){ var f=[],l=[]; r.forEach(function(c,o){ if(c.d>=TF) f.push(o); else if(c.d>=TL) l.push(o); });
+    var st= f.length>1?'double':f.length===1?'single':l.length?'light':'blank';
+    ans.push(f.map(function(o){return LET[o];}).join('')); marks.push({st:st,light:l.map(function(o){return LET[o];}).join(''),d:r.map(function(c){return Math.round(c.d*100)/100;})}); });
+  return {ans:ans,marks:marks,cells:D,base:base,TF:TF,TL:TL,off:off,ring:rc/rcn,H:H}; }
+
+/* ---------- grading with the Bihar Board rule ---------- */
+function grade(key,ans,opt){ opt=opt||{}; var lim=opt.limit==null?50:opt.limit, att=0, out={correct:0,wrong:0,blank:0,dbl:0,nc:0,score:0,q:[],rows:[0,0,0,0,0]};
+  for(var q=0;q<100;q++){ var a=ans[q]||'', k=key[q]||'', st;
+    if(!a){ st='blank'; out.blank++; }
+    else { att++; if(lim&&att>lim){ st='nc'; out.nc++; }
+      else if(a.length>1){ st='double'; out.dbl++; }
+      else if(!k){ st='nokey'; }
+      else if(a===k){ st='ok'; out.correct++; out.rows[Math.floor(q/20)]++; }
+      else { st='bad'; out.wrong++; } }
+    out.q.push(st); }
+  out.score=out.correct; out.attempted=att; out.max=lim||100; return out; }
+
+/* straightened picture of the box for the result screen */
+function warpTo(ctx,src,sw,sh,H,ow,oh){ var img=ctx.createImageData(ow,oh), d=img.data, k=CW/ow;
+  for(var y=0;y<oh;y++) for(var x=0;x<ow;x++){ var p=mp(H,x*k,y*k), X=Math.round(p[0]), Y=Math.round(p[1]), i=(y*ow+x)*4;
+    if(X<0||Y<0||X>=sw||Y>=sh){ d[i]=d[i+1]=d[i+2]=255; } else { var j=(Y*sw+X)*4; d[i]=src[j]; d[i+1]=src[j+1]; d[i+2]=src[j+2]; } d[i+3]=255; }
+  ctx.putImageData(img,0,0); }
+
+return {CW:CW,CH:CH,LET:LET,toGray:toGray,detect:detect,read:read,grade:grade,homog:homog,mp:mp,warpTo:warpTo,qPos:qPos};
+})();
+
+/* ===================== APP ===================== */
+(function(){
+'use strict';
+var $=function(s,r){ return (r||document).querySelector(s); }, $$=function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+var LK='bbOmrChecker_v1', LET=['A','B','C','D'];
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+var DB=load();
+function load(){ var d=null; try{ d=JSON.parse(localStorage.getItem(LK)||'null'); }catch(e){} d=d||{}; d.keys=d.keys||[]; d.set=d.set||{sound:true}; return d; }
+function save(){ try{ localStorage.setItem(LK,JSON.stringify(DB)); }catch(e){ toast('⚠️ Could not save (storage full?)'); } }
+function key(id){ return DB.keys.filter(function(k){ return k.id===id; })[0]; }
+function toast(m,ms){ var t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(function(){ t.classList.remove('on'); },ms||2200); }
+function modal(html,onReady){ var m=$('#modal'); m.innerHTML='<div class="mbox">'+html+'</div>'; m.classList.add('on'); m.onclick=function(e){ if(e.target===m) closeModal(); }; if(onReady) onReady(m); }
+function closeModal(){ $('#modal').classList.remove('on'); $('#modal').innerHTML=''; }
+function confirmBox(msg,yes,ok){ modal('<p style="line-height:1.5">'+msg+'</p><div class="row2"><button class="btn out" id="cbN">No</button><button class="btn rd" id="cbY">'+(ok||'Yes')+'</button></div>',function(m){ $('#cbN',m).onclick=closeModal; $('#cbY',m).onclick=function(){ closeModal(); yes(); }; }); }
+function keyCount(k){ return k.ans.filter(Boolean).length; }
+function lim(k){ return k.limit==null?50:k.limit; }
+function fmtDT(t){ var d=new Date(t), z=function(n){ return (n<10?'0':'')+n; }; return z(d.getDate())+'-'+z(d.getMonth()+1)+'-'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes()); }
+
+/* ---------- navigation ---------- */
+var stack=[{n:'home'}];
+function go(n,a){ stack.push({n:n,a:a}); render(); window.scrollTo(0,0); }
+function back(){ if(stack.length>1) stack.pop(); render(); }
+function render(){ var t=stack[stack.length-1], v=$('#view'); V[t.n].call(null,v,t.a); }
+function bar(title,sub,right){ return '<div class="bar"><button class="ib" id="bk">←</button><div class="bt"><b>'+E(title)+'</b>'+(sub?'<small>'+E(sub)+'</small>':'')+'</div>'+(right||'')+'</div>'; }
+function bindBar(v){ var b=$('#bk',v); if(b) b.onclick=back; }
+
+var V={};
+V.home=function(v){
+  var h='<div class="hbar"><div><b>📝 Bihar Board OMR Checker</b><small>100 MCQ · any 50 · max 50 marks</small></div><button class="ib" id="hset">⚙️</button></div><div class="pad">';
+  if(!DB.keys.length) h+='<div class="card empty">No answer key yet.<br>First create a <b>➕ New Answer Key</b>, then scan the copies.</div>';
+  else { h+='<div class="sec">Answer Keys <small>('+DB.keys.length+')</small></div>';
+    DB.keys.slice().sort(function(a,b){ return b.at-a.at; }).forEach(function(k){ var n=keyCount(k);
+      h+='<div class="card exc" data-k="'+k.id+'"><div class="dbadge"><b>Copies</b><span>'+k.res.length+'</span></div><div class="exi"><b>'+E(k.name)+'</b><small>'+E([k.cls,k.subj].filter(Boolean).join(' · '))+'</small><small class="'+(n<100?'red':'grn')+'">Key: '+n+'/100 filled'+(n<100?' ⚠️':' ✅')+'</small></div><span class="chev">›</span></div>'; }); }
+  h+='<div class="card note"><b>How to scan</b><br>1. Keep the copy flat, in good light.<br>2. Bring the large 100-question box into the green frame.<br>3. As soon as the box is found, the app takes the photo and shows the marks.<br>4. To correct anything, tap ✏️ Edit and change a bubble.</div>';
+  h+='</div><button class="fab" id="newK">➕ New Answer Key</button>';
+  v.innerHTML=h;
+  $$('[data-k]',v).forEach(function(el){ el.onclick=function(){ go('key',el.dataset.k); }; });
+  $('#newK',v).onclick=function(){ var k={id:uid(),name:'',cls:'',subj:'',ans:new Array(100).fill(''),limit:50,res:[],at:Date.now()}; go('kedit',{k:k,isNew:true}); };
+  $('#hset',v).onclick=settings;
+};
+function settings(){ modal('<h3>⚙️ Settings</h3><div class="sr"><span>Sound on scan</span><label class="sw"><input type="checkbox" id="sSnd"'+(DB.set.sound?' checked':'')+'><i></i></label></div><div class="sr"><span>Backup download<small>All keys and results (.json)</small></span><button class="btn sm out" id="sBk">⬇️</button></div><div class="sr"><span>Restore from backup</span><button class="btn sm out" id="sRs">⬆️</button></div><input type="file" id="sFile" accept=".json,application/json" hidden><button class="btn full" id="sOk">OK</button>',function(m){
+  $('#sSnd',m).onchange=function(){ DB.set.sound=this.checked; save(); };
+  $('#sBk',m).onclick=function(){ dl('OMR Backup '+fmtDT(Date.now()).replace(/[: ]/g,'-')+'.json',JSON.stringify(DB),'application/json'); };
+  $('#sRs',m).onclick=function(){ $('#sFile',m).click(); };
+  $('#sFile',m).onchange=function(){ var f=this.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ try{ var d=JSON.parse(r.result); if(!d.keys) throw 0; var ids={}; DB.keys.forEach(function(k){ ids[k.id]=1; }); var n=0; d.keys.forEach(function(k){ if(!ids[k.id]){ DB.keys.push(k); n++; } }); save(); closeModal(); render(); toast(n+' key(s) restored'); }catch(e){ toast('Invalid file'); } }; r.readAsText(f); };
+  $('#sOk',m).onclick=closeModal; }); }
+function dl(name,data,type){ var b=new Blob([data],{type:type}), a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500); }
+
+/* ---------- key detail (results) ---------- */
+V.key=function(v,id){ var k=key(id); if(!k){ back(); return; }
+  var n=keyCount(k), rs=k.res.slice().sort(function(a,b){ return (parseInt(a.roll,10)||1e9)-(parseInt(b.roll,10)||1e9)||a.at-b.at; });
+  var h=bar(k.name,[k.cls,k.subj].filter(Boolean).join(' · '))+'<div class="pad">';
+  if(n<100) h+='<div class="warn" style="margin-bottom:10px">⚠️ '+(100-n)+' questions are empty in the answer key. They will not get marks.</div>';
+  h+='<button class="btn full big" id="kScan">📷 Scan Copy</button>';
+  h+='<div class="grid" style="margin-top:12px"><button class="gi" id="kImp"><i>🖼️</i>From Photo</button><button class="gi" id="kEd"><i>🔑</i>Answer Key</button><button class="gi" id="kCsv"><i>📊</i>Excel (CSV)</button></div>';
+  h+='<div class="sec">Results <small>('+rs.length+')</small></div>';
+  if(!rs.length) h+='<div class="card empty">No copies scanned yet.</div>';
+  else { var sum=0,top=0; rs.forEach(function(r){ sum+=r.g.score; top=Math.max(top,r.g.score); });
+    h+='<div class="card score"><div><b>'+rs.length+'</b><small>Copies</small></div><div><b>'+(sum/rs.length).toFixed(1)+'</b><small>Average</small></div><div><b>'+top+'</b><small>Highest</small></div></div>';
+    h+='<div class="card" style="padding:0;overflow:hidden"><table class="tbl"><tr><th>Roll</th><th>Name</th><th>Marks</th><th>✅/❌</th></tr>';
+    rs.forEach(function(r){ h+='<tr class="ck" data-r="'+r.id+'"><td>'+E(r.roll||'–')+'</td><td>'+E(r.name||'')+'</td><td><b>'+r.g.score+'</b>/'+r.g.max+'</td><td class="muted">'+r.g.correct+'/'+r.g.wrong+'</td></tr>'; });
+    h+='</table></div>'; }
+  h+='<button class="btn full out red" id="kDel" style="margin-top:18px;border-color:#dc2626">🗑️ Delete this Answer Key</button></div>';
+  v.innerHTML=h; bindBar(v);
+  $('#kScan',v).onclick=function(){ openScanner(k,'stu'); };
+  $('#kImp',v).onclick=function(){ pickImages(k,'stu'); };
+  $('#kEd',v).onclick=function(){ go('kedit',{k:JSON.parse(JSON.stringify(k))}); };
+  $('#kCsv',v).onclick=function(){ csv(k); };
+  $('#kDel',v).onclick=function(){ confirmBox('Delete “'+E(k.name)+'” and its '+k.res.length+' results?',function(){ DB.keys=DB.keys.filter(function(x){ return x.id!==k.id; }); save(); back(); },'Delete'); };
+  $$('[data-r]',v).forEach(function(el){ el.onclick=function(){ resDetail(k,el.dataset.r); }; });
+};
+function resDetail(k,rid){ var r=k.res.filter(function(x){ return x.id===rid; })[0]; if(!r) return; var g=r.g;
+  var h='<h3>Roll '+E(r.roll||'–')+' '+E(r.name||'')+'</h3><div class="rbig"><b>'+g.score+' <small>/ '+g.max+'</small></b></div>'+chips(g,r.marks)+rowTbl(g);
+  h+='<div class="note" style="margin:6px 0">Scan: '+fmtDT(r.at)+'</div><div class="qlist">';
+  for(var q=0;q<100;q++){ var st=g.q[q], a=r.ans[q]; if(st==='blank') continue; var col={ok:'#dcfce7',bad:'#fee2e2',double:'#ffedd5',nc:'#e5e7eb',nokey:'#f1f5f9'}[st]; h+='<span style="background:'+col+'">'+(q+1)+'·'+E(a)+(st==='bad'?' ('+k.ans[q]+')':'')+'</span>'; }
+  h+='</div><div class="row3"><button class="btn rd" id="rdDel">🗑️ Delete</button><button class="btn out" id="rdEd">✏️ Edit</button><button class="btn" id="rdOk">OK</button></div>';
+  modal(h,function(m){ $('#rdOk',m).onclick=closeModal;
+    $('#rdDel',m).onclick=function(){ k.res=k.res.filter(function(x){ return x.id!==rid; }); save(); closeModal(); render(); toast('Deleted'); };
+    $('#rdEd',m).onclick=function(){ editAnswers(r.ans.slice(),'Roll '+(r.roll||''),function(a){ r.ans=a; r.g=BB.grade(k.ans,a,{limit:lim(k)}); r.marks=null; save(); render(); toast('Updated'); }); }; }); }
+function csv(k){ if(!k.res.length){ toast('No results yet'); return; }
+  var rows=[['Roll','Name','Marks','Max','Correct','Wrong','Double','Not counted (after 50)','Blank','1-20','21-40','41-60','61-80','81-100'].concat(Array.from({length:100},function(_,i){ return 'Q'+(i+1); }))];
+  rows.push(['KEY','','','','','','','','','','','','',''].concat(k.ans));
+  k.res.slice().sort(function(a,b){ return (parseInt(a.roll,10)||1e9)-(parseInt(b.roll,10)||1e9); }).forEach(function(r){ var g=r.g; rows.push([r.roll||'',r.name||'',g.score,g.max,g.correct,g.wrong,g.dbl,g.nc,g.blank].concat(g.rows,r.ans)); });
+  var s='\ufeff'+rows.map(function(r){ return r.map(function(c){ c=String(c==null?'':c); return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }).join(','); }).join('\r\n');
+  dl((k.name||'OMR').replace(/[\\\/:*?"<>|]/g,'_')+' Results.csv',s,'text/csv'); }
+
+/* ---------- answer key editor ---------- */
+V.kedit=function(v,o){ var k=o.k;
+  var h=bar(o.isNew?'New Answer Key':'Answer Key',k.name,'<button class="btn sm" id="keSave">💾 Save</button>')+'<div class="pad"><div class="card">';
+  h+='<label class="lb">Name *</label><input class="inp" id="keN" value="'+E(k.name)+'" placeholder="e.g. Class 10 Maths Test 1">';
+  h+='<div class="row2" style="margin-top:0"><div style="flex:1"><label class="lb">Class</label><input class="inp" id="keC" value="'+E(k.cls)+'" placeholder="10"></div><div style="flex:1"><label class="lb">Subject</label><input class="inp" id="keS" value="'+E(k.subj)+'" placeholder="Maths"></div></div>';
+  h+='<div class="sr" style="margin-top:6px"><span>Bihar Board rule<small>Count only the first 50 attempted questions, max 50 marks</small></span><label class="sw"><input type="checkbox" id="keL"'+(lim(k)?' checked':'')+'><i></i></label></div></div>';
+  h+='<div class="card"><b>⚡ Quick fill</b><div class="note">Fill the correct bubbles on an OMR and scan it, or paste the answers.</div><button class="btn full" id="keScan">📷 Fill Key by scanning OMR</button><button class="btn full out" id="keImg">🖼️ Fill Key from Photo</button>';
+  h+='<label class="lb">Or paste: <code>ABCDABCD…</code> (100 letters) or <code>1-A, 2-C, 3-B…</code></label><textarea class="inp ta" id="keP" placeholder="1-A 2-C 3-B …"></textarea><button class="btn full out" id="keApply">✔️ Apply paste</button></div>';
+  h+='<div class="sec">Correct answers <small id="keCnt"></small></div><div class="card" style="padding:0;overflow:hidden" id="keList"></div></div>';
+  v.innerHTML=h; bindBar(v);
+  function list(){ var x=''; for(var q=0;q<100;q++){ if(q%20===0) x+='<div class="kgrp">Questions '+(q+1)+'–'+(q+20)+'</div>'; x+='<div class="kr"><b>'+(q+1)+'</b><div class="kopts">'+LET.map(function(l){ return '<button class="bub sm'+(k.ans[q]===l?' on':'')+'" data-q="'+q+'" data-l="'+l+'">'+l+'</button>'; }).join('')+'</div></div>'; }
+    $('#keList',v).innerHTML=x; $('#keCnt',v).textContent='('+keyCount(k)+'/100)';
+    $$('[data-q]',v).forEach(function(b){ b.onclick=function(){ var q=+b.dataset.q; k.ans[q]=k.ans[q]===b.dataset.l?'':b.dataset.l; $$('[data-q="'+q+'"]',v).forEach(function(z){ z.classList.toggle('on',k.ans[q]===z.dataset.l); }); $('#keCnt',v).textContent='('+keyCount(k)+'/100)'; }; }); }
+  list();
+  function grab(){ k.name=$('#keN',v).value.trim(); k.cls=$('#keC',v).value.trim(); k.subj=$('#keS',v).value.trim(); k.limit=$('#keL',v).checked?50:0; }
+  $('#keApply',v).onclick=function(){ var t=$('#keP',v).value.toUpperCase(), n=0, m, re=/(\d{1,3})\s*[\.\-\):=]?\s*\(?([ABCD])\)?/g, any=false;
+    while((m=re.exec(t))){ var q=+m[1]-1; if(q>=0&&q<100){ k.ans[q]=m[2]; n++; any=true; } }
+    if(!any){ var s=t.replace(/[^ABCD]/g,''); for(var i=0;i<Math.min(100,s.length);i++){ k.ans[i]=s[i]; n++; } }
+    list(); toast(n?n+' answers filled':'Could not read that'); };
+  function fromScan(mode){ grab(); KCB=function(ans){ var n=0; ans.forEach(function(a,q){ if(a&&a.length===1){ k.ans[q]=a; n++; } }); list(); toast(n+' answers filled in the key'); }; if(mode==='cam') openScanner(k,'key'); else pickImages(k,'key'); }
+  $('#keScan',v).onclick=function(){ fromScan('cam'); };
+  $('#keImg',v).onclick=function(){ fromScan('img'); };
+  $('#keSave',v).onclick=function(){ grab(); if(!k.name){ toast('Enter a name'); $('#keN',v).focus(); return; }
+    var old=key(k.id); if(old){ var i=DB.keys.indexOf(old); k.res.forEach(function(r){ r.g=BB.grade(k.ans,r.ans,{limit:lim(k)}); }); DB.keys[i]=k; } else DB.keys.push(k);
+    save(); toast('Saved'); stack.pop(); if(o.isNew){ stack.push({n:'key',a:k.id}); } render(); };
+};
+var KCB=null;
+
+/* ---------- edit student answers ---------- */
+function editAnswers(ans,title,done){ var x='<h3>✏️ '+E(title)+'</h3><div class="note">Tap a bubble to change it. Two selected = double (0 marks).</div><div style="max-height:60vh;overflow:auto;margin:8px 0;border:1px solid #e5e7eb;border-radius:8px">';
+  for(var q=0;q<100;q++) x+='<div class="kr"><b>'+(q+1)+'</b><div class="kopts">'+LET.map(function(l){ return '<button class="bub sm'+(ans[q].indexOf(l)>=0?' on':'')+'" data-q="'+q+'" data-l="'+l+'">'+l+'</button>'; }).join('')+'</div></div>';
+  x+='</div><div class="row2"><button class="btn out" id="eaN">Cancel</button><button class="btn" id="eaY">✔️ Done</button></div>';
+  modal(x,function(m){ $$('[data-q]',m).forEach(function(b){ b.onclick=function(){ var q=+b.dataset.q, l=b.dataset.l, a=ans[q]; a=a.indexOf(l)>=0?a.replace(l,''):a+l; ans[q]=a.split('').sort().join(''); b.classList.toggle('on',ans[q].indexOf(l)>=0); }; });
+    $('#eaN',m).onclick=closeModal; $('#eaY',m).onclick=function(){ closeModal(); done(ans); }; }); }
+
+/* ---------- result widgets ---------- */
+function chips(g,marks){ var lt=marks?marks.filter(function(m){ return m.st==='light'; }).length:0;
+  return '<div class="chips"><span class="c-ok">✅ Correct '+g.correct+'</span><span class="c-bad">❌ Wrong '+g.wrong+'</span>'+(g.dbl?'<span class="c-dbl">⚠️ Double '+g.dbl+'</span>':'')+(g.nc?'<span class="c-nc">🚫 Not counted '+g.nc+'</span>':'')+'<span class="c-bl">⭕ Blank '+g.blank+'</span>'+(lt?'<span class="c-lt">❓ Light '+lt+'</span>':'')+'</div>'; }
+function rowTbl(g){ return '<table class="rt"><tr><th>1–20</th><th>21–40</th><th>41–60</th><th>61–80</th><th>81–100</th><th>Total</th></tr><tr>'+g.rows.map(function(n){ return '<td><b>'+n+'</b></td>'; }).join('')+'<td><b>'+g.score+'</b></td></tr></table>'; }
+
+/* ---------- scanner ---------- */
+var SC=null, small=document.createElement('canvas'), smallX=small.getContext('2d',{willReadFrequently:true}), full=document.createElement('canvas'), fullX=full.getContext('2d',{willReadFrequently:true});
+function openScanner(k,mode){ $('#scan').classList.add('on'); document.body.classList.add('noscroll');
+  SC={k:k,mode:mode,on:true,busy:false,stable:0,q:null,last:0,n:0};
+  $('#scTitle').textContent=mode==='key'?'🔑 Answer Key scan':k.name; $('#scSub').textContent=mode==='key'?'Scan the OMR with the correct answers':(k.res.length+' copies scanned');
+  setStatus('Opening camera…'); $('#scMsg').innerHTML=''; $('#scRes').classList.remove('on');
+  if(mode!=='key'&&keyCount(k)<100) toast('⚠️ Answer key is incomplete',2500);
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ camFail('Live camera is not available in this browser.'); return; }
+  navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}}).then(function(st){
+    if(!SC||!SC.on){ st.getTracks().forEach(function(t){ t.stop(); }); return; }
+    SC.stream=st; var vd=$('#scVid'); vd.srcObject=st; vd.muted=true; vd.play();
+    var tr=st.getVideoTracks()[0]; SC.track=tr; try{ tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(function(){}); }catch(e){}
+    try{ var cap=tr.getCapabilities?tr.getCapabilities():{}; $('#scTorch').style.display=cap.torch?'':'none'; }catch(e){ $('#scTorch').style.display='none'; }
+    setStatus('Bring the 100-question box into the green frame'); requestAnimationFrame(loop);
+  }).catch(function(err){ camFail((err&&err.name==='NotAllowedError')?'Camera permission denied. Allow the camera in browser settings.':'Could not open camera ('+(err&&err.name||err)+').'); }); }
+function camFail(msg){ setStatus(''); $('#scMsg').innerHTML='<div class="camfail"><p>'+E(msg)+'</p><p class="note">You can still scan by taking a photo.</p><button class="btn" id="cfCam">📸 Take photo</button><button class="btn out" id="cfImg">🖼️ Choose from gallery</button></div>';
+  $('#cfCam').onclick=function(){ $('#fCam').click(); }; $('#cfImg').onclick=function(){ $('#fImg').click(); }; }
+function closeScanner(){ if(SC){ SC.on=false; if(SC.stream) SC.stream.getTracks().forEach(function(t){ t.stop(); }); } SC=null; $('#scan').classList.remove('on'); $('#scMsg').innerHTML=''; $('#scRes').classList.remove('on'); document.body.classList.remove('noscroll'); render(); }
+function setStatus(t){ $('#scStat').textContent=t; }
+$('#scClose').onclick=closeScanner;
+$('#scGal').onclick=function(){ $('#fImg').click(); };
+$('#scTorch').onclick=function(){ if(!SC||!SC.track) return; SC.torch=!SC.torch; SC.track.applyConstraints({advanced:[{torch:SC.torch}]}).catch(function(){ toast('Flash not available'); }); };
+$('#scCv').onclick=function(){ if(SC&&SC.track){ SC.track.applyConstraints({advanced:[{focusMode:'single-shot'}]}).catch(function(){}); setTimeout(function(){ if(SC&&SC.track) SC.track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(function(){}); },700); } };
+
+function guide(cw,ch){ var gw=cw*0.94, gh=gw*BB.CH/BB.CW; if(gh>ch*0.72){ gh=ch*0.72; gw=gh*BB.CW/BB.CH; } return {x:(cw-gw)/2,y:ch*0.44-gh/2,w:gw,h:gh}; }
+function loop(){ if(!SC||!SC.on) return; requestAnimationFrame(loop);
+  var vd=$('#scVid'), cv=$('#scCv'); if(!vd.videoWidth) return;
+  var dpr=window.devicePixelRatio||1, cw=Math.round(cv.clientWidth*dpr), ch=Math.round(cv.clientHeight*dpr); if(cv.width!==cw||cv.height!==ch){ cv.width=cw; cv.height=ch; }
+  var vw=vd.videoWidth, vh=vd.videoHeight, s=Math.max(cw/vw,ch/vh), ox=(cw-vw*s)/2, oy=(ch-vh*s)/2, x=cv.getContext('2d');
+  x.drawImage(vd,ox,oy,vw*s,vh*s);
+  var G=guide(cw,ch); SC.map={s:s,ox:ox,oy:oy};
+  /* crop = guide + margin, in video pixels */
+  var m=0.12, cx0=Math.max(0,(G.x-G.w*m-ox)/s), cy0=Math.max(0,(G.y-G.h*m*1.6-oy)/s), cx1=Math.min(vw,(G.x+G.w*(1+m)-ox)/s), cy1=Math.min(vh,(G.y+G.h*(1+m*1.6)-oy)/s);
+  SC.crop={x:cx0,y:cy0,w:cx1-cx0,h:cy1-cy0};
+  /* doc-scanner style: the found box gets its own outline + corner dots, smoothly following the paper */
+  var tq=SC.q||SC.hint, now0=performance.now();
+  if(tq){ if(!SC.disp) SC.disp=tq.map(function(p){ return p.slice(); }); else SC.disp=SC.disp.map(function(p,i){ return [p[0]+(tq[i][0]-p[0])*0.45,p[1]+(tq[i][1]-p[1])*0.45]; }); SC.seen=now0; }
+  else if(SC.disp&&now0-(SC.seen||0)>450) SC.disp=null;
+  if(SC.disp){ var P=SC.disp.map(function(p){ return [ox+p[0]*s,oy+p[1]*s]; }), locked=SC.q&&SC.stable>=1, col=SC.q?(locked?'#1e6bff':'#22c55e'):'#f59e0b';
+    x.save(); x.beginPath(); x.rect(0,0,cw,ch); x.moveTo(P[0][0],P[0][1]); for(var i=3;i>=0;i--) x.lineTo(P[i][0],P[i][1]); x.closePath(); x.fillStyle='rgba(0,0,0,.45)'; x.fill('evenodd'); x.restore();
+    x.beginPath(); P.forEach(function(p,i){ if(i) x.lineTo(p[0],p[1]); else x.moveTo(p[0],p[1]); }); x.closePath();
+    x.fillStyle=SC.q?(locked?'rgba(30,107,255,.16)':'rgba(34,197,94,.12)'):'rgba(245,158,11,.08)'; x.fill();
+    x.lineWidth=(SC.q?4:3)*dpr; x.strokeStyle=col; x.setLineDash(SC.q?[]:[10*dpr,7*dpr]); x.stroke(); x.setLineDash([]);
+    P.forEach(function(p){ x.beginPath(); x.arc(p[0],p[1],9*dpr,0,7); x.fillStyle='#fff'; x.fill(); x.lineWidth=3.5*dpr; x.strokeStyle=col; x.stroke(); });
+    if(locked){ var c=[(P[0][0]+P[2][0])/2,(P[0][1]+P[2][1])/2], fr=Math.min(1,SC.stable/2); x.beginPath(); x.arc(c[0],c[1],22*dpr,-Math.PI/2,-Math.PI/2+fr*Math.PI*2); x.lineWidth=6*dpr; x.strokeStyle='#fff'; x.stroke(); } }
+  else { x.fillStyle='rgba(0,0,0,.35)'; x.fillRect(0,0,cw,G.y); x.fillRect(0,G.y+G.h,cw,ch-G.y-G.h); x.fillRect(0,G.y,G.x,G.h); x.fillRect(G.x+G.w,G.y,cw-G.x-G.w,G.h);
+    x.lineWidth=3*dpr; x.strokeStyle='rgba(255,255,255,.85)'; x.setLineDash([12*dpr,8*dpr]); x.strokeRect(G.x,G.y,G.w,G.h); x.setLineDash([]); }
+  var now=performance.now(); if(!SC.busy&&!SC.paused&&now-SC.last>150){ SC.last=now; SC.busy=true; setTimeout(function(){ try{ tick(vd); }catch(e){ console.error(e); } if(SC) SC.busy=false; },0); } }
+function tick(vd){ if(!SC||SC.paused) return; var C=SC.crop, k=Math.min(1,1000/C.w), sw=Math.round(C.w*k), sh=Math.round(C.h*k);
+  small.width=sw; small.height=sh; smallX.drawImage(vd,C.x,C.y,C.w,C.h,0,0,sw,sh);
+  var g=BB.toGray(smallX.getImageData(0,0,sw,sh).data,sw,sh), d=BB.detect(g,sw,sh);
+  SC.hint=(d&&d.fail&&d.score>0.2)?d.q.map(function(p){ return [C.x+p[0]/k,C.y+p[1]/k]; }):null;
+  if(!d||d.fail){ SC.q=null; SC.stable=0; setStatus(d?'Get the whole box in the frame, add more light':'Bring the 100-question box into the green frame'); return; }
+  var q=d.q.map(function(p){ return [C.x+p[0]/k,C.y+p[1]/k]; }), prev=SC.q;
+  var still=prev&&q.every(function(p,i){ return Math.hypot(p[0]-prev[i][0],p[1]-prev[i][1])<C.w*0.015; });
+  SC.q=q; SC.stable=still?SC.stable+1:0;
+  if(SC.stable>=2){ setStatus('Reading…'); SC.paused=true; setTimeout(function(){ if(SC&&SC.on) capture(vd); },120); } else setStatus(SC.stable?'Box locked ✓ hold still…':'Box found, hold still…'); }
+function capture(vd){ var C=SC.crop, vw=vd.videoWidth, vh=vd.videoHeight; SC.paused=true;
+  full.width=Math.round(C.w); full.height=Math.round(C.h); fullX.drawImage(vd,C.x,C.y,C.w,C.h,0,0,full.width,full.height);
+  var out=analyseCanvas(full);
+  if(!out){ SC.paused=false; SC.stable=0; setStatus('Not clear, trying again…'); return; }
+  beep(); if(navigator.vibrate) try{ navigator.vibrate(60); }catch(e){}
+  showResult(out); }
+/* full analysis of a canvas holding the sheet */
+function analyseCanvas(cv){ var w=cv.width, h=cv.height, ctx=cv.getContext('2d',{willReadFrequently:true}), px=ctx.getImageData(0,0,w,h).data, G=BB.toGray(px,w,h), det=null, k;
+  [2.2e6,1.2e6].some(function(t){ k=Math.min(1,Math.sqrt(t/(w*h))); var sw=Math.round(w*k), sh=Math.round(h*k), g;
+    if(k===1){ g=G; } else { small.width=sw; small.height=sh; smallX.drawImage(cv,0,0,sw,sh); g=BB.toGray(smallX.getImageData(0,0,sw,sh).data,sw,sh); }
+    var d=BB.detect(g,sw,sh); if(d&&!d.fail){ det=d; return true; } return k===1; });
+  if(!det) return null;
+  var q=det.q.map(function(p){ return [p[0]/k,p[1]/k]; }), H=BB.homog([[0,0],[BB.CW,0],[BB.CW,BB.CH],[0,BB.CH]],q), r=BB.read(G,w,h,H);
+  if(r.base<0.02) return null;
+  var pic=document.createElement('canvas'); pic.width=1000; pic.height=535; BB.warpTo(pic.getContext('2d'),px,w,h,r.H,1000,535);
+  return {ans:r.ans,marks:r.marks,cells:r.cells,pic:pic}; }
+function beep(){ if(!DB.set.sound) return; try{ var A=beep.a||(beep.a=new (window.AudioContext||window.webkitAudioContext)()), o=A.createOscillator(), g=A.createGain(); o.frequency.value=1250; g.gain.setValueAtTime(0.25,A.currentTime); g.gain.exponentialRampToValueAtTime(0.001,A.currentTime+0.15); o.connect(g); g.connect(A.destination); o.start(); o.stop(A.currentTime+0.16); }catch(e){} }
+
+/* annotated picture */
+function drawMarks(out,g,keyAns){ var c=document.createElement('canvas'); c.width=1000; c.height=535; var x=c.getContext('2d'); x.drawImage(out.pic,0,0);
+  function ring(p,col,w,dash){ x.beginPath(); x.arc(p.x,p.y,11.5,0,7); x.lineWidth=w||3.5; x.strokeStyle=col; x.setLineDash(dash||[]); x.stroke(); x.setLineDash([]); }
+  for(var q=0;q<100;q++){ var cells=out.cells[q], a=out.ans[q], st=g?g.q[q]:(a?(a.length>1?'double':'ok'):'blank'), mk=out.marks[q];
+    LET.forEach(function(l,o){ var p=cells[o], on=a.indexOf(l)>=0;
+      if(on){ if(st==='ok') ring(p,'#16a34a',4); else if(st==='bad') ring(p,'#dc2626',4); else if(st==='double') ring(p,'#f97316',4); else if(st==='nc'){ ring(p,'#6b7280',3); x.beginPath(); x.moveTo(p.x-9,p.y+9); x.lineTo(p.x+9,p.y-9); x.strokeStyle='#6b7280'; x.lineWidth=3; x.stroke(); } else ring(p,'#1e5bd8',4); }
+      else if(mk.st==='light'&&mk.light.indexOf(l)>=0) ring(p,'#eab308',3,[4,3]);
+      if(st==='bad'&&keyAns&&keyAns[q]===l) ring(p,'#16a34a',2.5,[5,3]); }); }
+  return c.toDataURL('image/jpeg',0.85); }
+
+function nextRoll(k){ var m=0; k.res.forEach(function(r){ var n=parseInt(r.roll,10); if(n>m) m=n; }); return m?String(m+1):''; }
+function showResult(out){ var k=SC.k, box=$('#scRes'), h;
+  if(SC.mode==='key'){ var n=out.ans.filter(function(a){ return a.length===1; }).length, dbl=[], bl=[]; out.ans.forEach(function(a,q){ if(a.length>1) dbl.push(q+1); else if(!a) bl.push(q+1); });
+    h='<div class="rbox"><div class="rhead"><div class="rbig"><b>'+n+' <small>/ 100</small></b><small>answers found</small></div></div>'+(dbl.length?'<div class="warn" style="margin-top:8px">⚠️ Double (skipped): '+dbl.join(', ')+'</div>':'')+(bl.length?'<div class="note" style="margin-top:6px">Blank: '+bl.join(', ')+'</div>':'')+'<img class="shot" src="'+drawMarks(out,null)+'"><div class="row3"><button class="btn out" id="rrAgain">🔁 Rescan</button><button class="btn gr" id="rrUse">✔️ Use as Key</button></div></div>';
+    box.innerHTML=h; box.classList.add('on');
+    $('#rrAgain',box).onclick=resume; $('#rrUse',box).onclick=function(){ var cb=KCB; KCB=null; closeScanner(); if(cb) cb(out.ans); }; return; }
+  var g=BB.grade(k.ans,out.ans,{limit:lim(k)});
+  h='<div class="rbox"><div class="rhead"><div class="rbig"><b>'+g.score+' <small>/ '+g.max+'</small></b><small style="display:block;margin-top:4px">'+E(k.name)+'</small></div><div class="muted" style="text-align:right;font-size:13px">Attempted: '+g.attempted+'<br>'+(g.nc?'After 50: '+g.nc:'')+'</div></div>'+chips(g,out.marks)+rowTbl(g);
+  if(g.nc) h+='<div class="warn">🚫 Student attempted '+g.attempted+' questions. As per the Bihar Board rule, only the first 50 were counted.</div>';
+  var lt=out.marks.map(function(m,q){ return m.st==='light'?(q+1):0; }).filter(Boolean); if(lt.length) h+='<div class="warn" style="margin-top:6px;background:#fef9c3">❓ Light marks, please check: '+lt.join(', ')+'</div>';
+  h+='<img class="shot" src="'+drawMarks(out,g,k.ans)+'"><p class="legend">🟢 correct · 🔴 wrong (green dashed = right answer) · 🟠 double · ⚪ not counted · 🟡 light</p>';
+  h+='<div class="rrow"><label>Roll No.<input class="inp" id="rrRoll" inputmode="numeric" value="'+E(nextRoll(k))+'"></label><label>Name (optional)<input class="inp" id="rrName"></label></div>';
+  h+='<div class="row3"><button class="btn out" id="rrAgain">🔁 Rescan</button><button class="btn out" id="rrEdit">✏️ Edit</button><button class="btn gr" id="rrSave">💾 Save</button></div></div>';
+  box.innerHTML=h; box.classList.add('on'); box.scrollTop=0;
+  $('#rrAgain',box).onclick=resume;
+  $('#rrEdit',box).onclick=function(){ editAnswers(out.ans.slice(),'Edit answers',function(a){ out.ans=a; out.marks=out.marks.map(function(m,q){ return a[q]?{st:a[q].length>1?'double':'single',light:'',d:m.d}:{st:m.st==='light'?'blank':m.st,light:'',d:m.d}; }); showResult(out); }); };
+  $('#rrSave',box).onclick=function(){ var roll=$('#rrRoll',box).value.trim(), nm=$('#rrName',box).value.trim();
+    var dup=roll&&k.res.filter(function(r){ return r.roll===roll; })[0];
+    function doSave(){ if(dup) k.res=k.res.filter(function(r){ return r!==dup; }); k.res.push({id:uid(),roll:roll,name:nm,ans:out.ans,g:g,marks:out.marks.map(function(m){ return {st:m.st}; }),at:Date.now()}); save(); toast('✅ Roll '+(roll||'–')+': '+g.score+'/'+g.max+' save'); resume(); }
+    if(dup) confirmBox('Roll '+E(roll)+' is already saved ('+dup.g.score+' marks). Replace it?',doSave,'Replace'); else doSave(); }; }
+function resume(){ $('#scRes').classList.remove('on'); $('#scRes').innerHTML=''; if(!SC) return; if(!SC.stream){ closeScanner(); return; } SC.q=null; SC.hint=null; SC.disp=null; SC.stable=0; SC.paused=false; $('#scSub').textContent=SC.mode==='key'?'Scan the OMR with the correct answers':(SC.k.res.length+' copies scanned'); setStatus('Bring the next copy\'s box into the frame'); }
+
+/* ---------- photo import ---------- */
+var PICK=null;
+function pickImages(k,mode){ PICK={k:k,mode:mode}; $('#fImg').click(); }
+function onFiles(files){ files=Array.prototype.slice.call(files||[]); if(!files.length) return;
+  var ctx=SC?{k:SC.k,mode:SC.mode}:PICK; if(!ctx) return;
+  if(!SC){ $('#scan').classList.add('on'); document.body.classList.add('noscroll'); SC={k:ctx.k,mode:ctx.mode,on:true,paused:true}; $('#scTitle').textContent=ctx.mode==='key'?'🔑 Answer Key scan':ctx.k.name; $('#scSub').textContent='From photo'; $('#scTorch').style.display='none'; }
+  SC.paused=true; SC.queue=files.slice(1); one(files[0]); }
+function one(f){ setStatus('Reading photo…'); var im=new Image(), u=URL.createObjectURL(f);
+  im.onload=function(){ URL.revokeObjectURL(u); var s=Math.min(1,Math.sqrt(2.2e6/(im.width*im.height))); full.width=Math.round(im.width*s); full.height=Math.round(im.height*s); fullX.drawImage(im,0,0,full.width,full.height);
+    setTimeout(function(){ var out=analyseCanvas(full); setStatus('');
+      if(!out){ $('#scRes').innerHTML='<div class="rbox"><b>😕 Box not found</b><p class="note">The whole 100-question box (all four lines) must be clearly visible. Take the photo straight from above, in good light.</p><button class="btn full" id="rrX">OK</button></div>'; $('#scRes').classList.add('on'); $('#rrX').onclick=nextFile; return; }
+      beep(); showResult(out); },30); };
+  im.onerror=function(){ toast('Could not open photo'); nextFile(); }; im.src=u; }
+function nextFile(){ if(SC&&SC.queue&&SC.queue.length){ $('#scRes').classList.remove('on'); one(SC.queue.shift()); } else resume(); }
+$('#fImg').onchange=function(){ onFiles(this.files); this.value=''; };
+$('#fCam').onchange=function(){ onFiles(this.files); this.value=''; };
+/* after saving a photo-import result, continue with the next queued photo */
+var _resume=resume; resume=function(){ if(SC&&!SC.stream&&SC.queue&&SC.queue.length){ $('#scRes').classList.remove('on'); one(SC.queue.shift()); return; } _resume(); };
+
+window.addEventListener('popstate',function(){});
+render();
+window.__app={DB:DB,onFiles:onFiles};
+})();
+
+</script>
+</body></html>
